@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contact / Query</title>
+  <meta name="color-scheme" content="dark light" />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #0f172a;
+      --panel-2: #111827;
+      --text: #e5e7eb;
+      --muted: #93a3b8;
+      --border: #23324a;
+      --focus: #60a5fa;
+      --cta: #3b82f6;
+      --cta-2: #2563eb;
+      --success: #16a34a;
+      --error: #ef4444;
+      --radius: 16px;
+      --pad: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 600px at 10% -20%, #0ea5e98f, transparent 60%),
+        radial-gradient(900px 500px at 110% 120%, #6366f18f, transparent 60%),
+        var(--bg);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: min(720px, 92vw);
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 1px solid #1e293b;
+      border-radius: var(--radius);
+      box-shadow: 0 30px 70px rgba(0,0,0,.45);
+      padding: clamp(18px, 3.8vw, 28px);
+    }
+
+    h1 { margin: 0 0 6px; font-size: clamp(1.4rem, 3.5vw, 1.8rem); letter-spacing: .2px; }
+    .sub { margin: 0 0 18px; color: var(--muted); font-size: .98rem; }
+
+    form { display: grid; gap: 22px; }            /* vertical space between form rows */
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;             /* two columns */
+      gap: 18px;                                   /* horizontal space between inputs in a row */
+    }
+
+    label {
+      display: block;
+      font-size: .92rem;
+      color: #cbd5e1;
+      margin: 0 0 8px;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: #0b1220;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease, transform .02s ease;
+      box-shadow: inset 0 0 0 0 rgba(0,0,0,0);
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--focus);
+      box-shadow: 0 0 0 3px rgba(96,165,250,.2);
+    }
+
+    textarea { min-height: 140px; resize: vertical; }
+
+    .hint { font-size: .85rem; color: var(--muted); margin-top: 6px; }
+    .hidden { display: none !important; }
+
+    .status {
+      font-size: .95rem;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+    }
+    .status.success {
+      color: #d1fae5; background: #064e3b; border-color: #065f46;
+    }
+    .status.error {
+      color: #fee2e2; background: #7f1d1d; border-color: #991b1b;
+    }
+
+    button {
+      border: 0; cursor: pointer; font-weight: 700;
+      background: linear-gradient(180deg, var(--cta), var(--cta-2));
+      color: white; padding: 13px 18px; border-radius: 14px;
+      box-shadow: 0 12px 24px rgba(37, 99, 235, .25);
+      transition: transform .06s ease, filter .15s ease;
+    }
+    button:hover { filter: brightness(1.05); }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+
+    @media (max-width: 680px) {
+      .row { grid-template-columns: 1fr; }        /* stack on small screens */
+    }
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <h1>Send us a query</h1>
+    <p class="sub">We’ll get back within one business day.</p>
+
+    <form id="qform" novalidate>
+      <div class="row">
+        <div>
+          <label for="name">Full name*</label>
+          <input id="name" name="name" autocomplete="name" required minlength="2" />
+        </div>
+        <div>
+          <label for="email">Email*</label>
+          <input id="email" name="email" type="email" autocomplete="email" required />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="phone">Phone</label>
+          <input id="phone" name="phone" inputmode="tel" autocomplete="tel"
+                 pattern="^[0-9+\-\s()]{7,}$" placeholder="+91 98765 43210" />
+          <div class="hint">Optional. Numbers, spaces, +, -, () allowed.</div>
+        </div>
+        <div>
+          <label for="subject">Subject*</label>
+          <input id="subject" name="subject" required minlength="3" />
+        </div>
+      </div>
+
+      <div>
+        <label for="message">Message*</label>
+        <textarea id="message" name="message" required minlength="10"
+                  placeholder="Tell us briefly about your query..."></textarea>
+      </div>
+
+      <!-- Honeypot anti-bot (kept hidden) -->
+      <input class="hidden" id="website" name="website" tabindex="-1" autocomplete="off"/>
+
+      <div id="status" class="status hidden" aria-live="polite"></div>
+
+      <button type="submit" id="sendBtn">Send</button>
+    </form>
+  </main>
+
+  <script>
+    // If your backend is on another origin/port in dev, set API_URL explicitly:
+    // const API_URL = "http://127.0.0.1:5000";
+    const API_URL = "http://127.0.0.1:5000";
+ // empty = same origin (Nginx will proxy /api to Flask)
+
+    const form = document.getElementById('qform');
+    const btn  = document.getElementById('sendBtn');
+    const status = document.getElementById('status');
+
+    function showStatus(kind, text) {
+      status.className = 'status ' + kind;
+      status.textContent = text;
+      if (!text) status.classList.add('hidden'); else status.classList.remove('hidden');
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showStatus('', ''); // clear
+
+      // block bots
+      if (document.getElementById('website').value) return;
+
+      // browser validation
+      if (!form.reportValidity()) return;
+
+      const payload = {
+        name: form.name.value.trim(),
+        email: form.email.value.trim(),
+        phone: form.phone.value.trim(),
+        subject: form.subject.value.trim(),
+        message: form.message.value.trim()
+      };
+
+      btn.disabled = true; btn.textContent = 'Sending…';
+
+      try {
+        const res = await fetch((API_URL || '') + '/api/query', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok) {
+          showStatus('success', 'Thanks! Your query has been sent.');
+          form.reset();
+        } else {
+          showStatus('error', data.error || 'Something went wrong. Please try again.');
+        }
+      } catch (err) {
+        showStatus('error', 'Network error. Please check your connection and try again.');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Send';
+      }
+    });
+  </script>
+</body>
+</html>
